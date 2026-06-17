@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hora en Asia</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Grotesk:wght@400;600;700&display=swap');
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0d0f14;
+    --surface: #161920;
+    --surface2: #1e2230;
+    --border: rgba(255,255,255,0.08);
+    --text: #f0f2f7;
+    --muted: #8892a4;
+    --accent-korea: #e8374a;
+    --accent-china: #d4891a;
+    --accent-spain: #4a90e2;
+    --radius: 16px;
+  }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 20px 60px;
+  }
+  h1 {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(22px, 4vw, 32px);
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    margin-bottom: 6px;
+    text-align: center;
+  }
+  .subtitle {
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 40px;
+    text-align: center;
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 28px 32px;
+    width: 100%;
+    max-width: 500px;
+    margin-bottom: 20px;
+  }
+  .card.korea { border-color: rgba(232,55,74,0.4); }
+  .card.china  { border-color: rgba(212,137,26,0.4); }
+  .card-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .flag {
+    display: inline-flex;
+    width: 20px;
+    height: 14px;
+    border-radius: 2px;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .flag svg { width: 100%; height: 100%; display: block; }
+  .time-display {
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: clamp(48px, 12vw, 72px);
+    font-weight: 700;
+    letter-spacing: -2px;
+    line-height: 1;
+  }
+  .time-display.spain  { color: var(--accent-spain); }
+  .time-display.korea  { color: var(--accent-korea); }
+  .time-display.china  { color: var(--accent-china); }
+  .date-display {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 8px;
+  }
+  .person-tag {
+    margin-top: 14px;
+    font-size: 15px;
+    font-weight: 500;
+  }
+  .selector-row {
+    display: flex;
+    gap: 12px;
+    width: 100%;
+    max-width: 500px;
+    margin-bottom: 20px;
+  }
+  .selector-btn {
+    flex: 1;
+    padding: 14px 20px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--muted);
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    line-height: 1;
+  }
+  .selector-btn:hover { border-color: rgba(255,255,255,0.2); color: var(--text); }
+  .selector-btn.active-korea { background: rgba(232,55,74,0.12); border-color: var(--accent-korea); color: var(--accent-korea); }
+  .selector-btn.active-china { background: rgba(212,137,26,0.12); border-color: var(--accent-china); color: var(--accent-china); }
+  .diff-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 99px;
+    padding: 6px 14px;
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 14px;
+    font-weight: 500;
+  }
+  .diff-pill strong { color: var(--text); }
+  .divider {
+    width: 100%;
+    max-width: 500px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .divider-line { flex: 1; height: 1px; background: var(--border); }
+  .divider-text { font-size: 12px; color: var(--muted); }
+  .table-wrap {
+    width: 100%;
+    max-width: 500px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .table-head {
+    display: grid;
+    grid-template-columns: 1fr 28px 1fr;
+    padding: 12px 20px;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    align-items: center;
+  }
+  .th-cell { display: flex; align-items: center; gap: 6px; }
+  .th-cell.right { justify-content: flex-end; }
+  .table-row {
+    display: grid;
+    grid-template-columns: 1fr 28px 1fr;
+    padding: 10px 20px;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+    align-items: center;
+  }
+  .table-row:last-child { border-bottom: none; }
+  .table-row:hover { background: var(--surface2); }
+  .table-row.now-row { background: rgba(74,144,226,0.07); }
+  .t-es { color: var(--text); font-weight: 500; }
+  .t-asia { text-align: right; font-weight: 500; }
+  .t-asia.korea { color: var(--accent-korea); }
+  .t-asia.china  { color: var(--accent-china); }
+  .now-row .t-es { color: var(--accent-spain); }
+  .now-tag {
+    display: inline-block;
+    font-size: 9px;
+    font-weight: 600;
+    background: var(--accent-spain);
+    color: #fff;
+    border-radius: 99px;
+    padding: 2px 7px;
+    margin-left: 6px;
+    vertical-align: middle;
+    text-transform: uppercase;
+  }
+  .arrow { color: var(--muted); font-size: 13px; text-align: center; }
+  .next-day { font-size: 10px; color: var(--muted); display: block; }
+  footer { margin-top: 40px; font-size: 12px; color: var(--muted); text-align: center; }
+</style>
+</head>
+<body>
+
+<h1>Hora en Asia</h1>
+<p class="subtitle">Tu hora en España · Elige tu destino</p>
+
+<!-- España -->
+<div class="card">
+  <div class="card-label">
+    <span class="flag">
+      <svg viewBox="0 0 3 2" xmlns="http://www.w3.org/2000/svg">
+        <rect width="3" height="2" fill="#c60b1e"/>
+        <rect y="0.5" width="3" height="1" fill="#ffc400"/>
+      </svg>
+    </span>
+    España · Madrid
+  </div>
+  <div class="time-display spain" id="time-es">--:--:--</div>
+  <div class="date-display" id="date-es">--</div>
+  <div class="person-tag" style="color:#4a90e2;">Irene ❤️</div>
+</div>
+
+<!-- Selectores -->
+<div class="selector-row">
+  <button class="selector-btn active-korea" id="btn-korea" onclick="setDest('korea')">
+    <span class="flag">
+      <svg viewBox="0 0 30 20" xmlns="http://www.w3.org/2000/svg">
+        <rect width="30" height="20" fill="#fff"/>
+        <circle cx="15" cy="10" r="5.5" fill="#cd2e3a"/>
+        <path d="M15,4.5 a5.5,5.5 0 0,1 0,11 a2.75,2.75 0 0,0 0,-5.5 a2.75,2.75 0 0,1 0,-5.5z" fill="#003478"/>
+        <g stroke="#000" stroke-width="0.8" opacity="0.75">
+          <line x1="3" y1="3" x2="7.5" y2="7.5"/><line x1="4.5" y1="1.5" x2="9" y2="6"/>
+          <line x1="21" y1="12.5" x2="25.5" y2="17"/><line x1="22.5" y1="14" x2="27" y2="18.5"/>
+          <line x1="3" y1="17" x2="7.5" y2="12.5"/><line x1="4.5" y1="18.5" x2="9" y2="14"/>
+          <line x1="21" y1="7.5" x2="25.5" y2="3"/><line x1="22.5" y1="6" x2="27" y2="1.5"/>
+        </g>
+      </svg>
+    </span>
+    Corea del Sur
+  </button>
+  <button class="selector-btn" id="btn-china" onclick="setDest('china')">
+    <span class="flag">
+      <svg viewBox="0 0 30 20" xmlns="http://www.w3.org/2000/svg">
+        <rect width="30" height="20" fill="#de2910"/>
+        <polygon points="4,2 5,5 8,5 5.5,6.8 6.5,10 4,8.2 1.5,10 2.5,6.8 0,5 3,5" fill="#ffde00"/>
+        <polygon points="10,1 10.5,2.5 12,2.5 10.8,3.3 11.3,4.8 10,3.9 8.7,4.8 9.2,3.3 8,2.5 9.5,2.5" fill="#ffde00"/>
+        <polygon points="12,3 12.5,4.5 14,4.5 12.8,5.3 13.3,6.8 12,5.9 10.7,6.8 11.2,5.3 10,4.5 11.5,4.5" fill="#ffde00"/>
+        <polygon points="12,7 12.5,8.5 14,8.5 12.8,9.3 13.3,10.8 12,9.9 10.7,10.8 11.2,9.3 10,8.5 11.5,8.5" fill="#ffde00"/>
+        <polygon points="10,9 10.5,10.5 12,10.5 10.8,11.3 11.3,12.8 10,11.9 8.7,12.8 9.2,11.3 8,10.5 9.5,10.5" fill="#ffde00"/>
+      </svg>
+    </span>
+    China
+  </button>
+</div>
+
+<!-- Tarjeta Asia -->
+<div class="card korea" id="card-asia">
+  <div class="card-label">
+    <span class="flag" id="flag-asia">
+      <svg viewBox="0 0 30 20" xmlns="http://www.w3.org/2000/svg">
+        <rect width="30" height="20" fill="#fff"/>
+        <circle cx="15" cy="10" r="5.5" fill="#cd2e3a"/>
+        <path d="M15,4.5 a5.5,5.5 0 0,1 0,11 a2.75,2.75 0 0,0 0,-5.5 a2.75,2.75 0 0,1 0,-5.5z" fill="#003478"/>
+        <g stroke="#000" stroke-width="0.8" opacity="0.75">
+          <line x1="3" y1="3" x2="7.5" y2="7.5"/><line x1="4.5" y1="1.5" x2="9" y2="6"/>
+          <line x1="21" y1="12.5" x2="25.5" y2="17"/><line x1="22.5" y1="14" x2="27" y2="18.5"/>
+          <line x1="3" y1="17" x2="7.5" y2="12.5"/><line x1="4.5" y1="18.5" x2="9" y2="14"/>
+          <line x1="21" y1="7.5" x2="25.5" y2="3"/><line x1="22.5" y1="6" x2="27" y2="1.5"/>
+        </g>
+      </svg>
+    </span>
+    <span id="asia-label">Corea del Sur · Seúl</span>
+  </div>
+  <div class="time-display korea" id="time-asia">--:--:--</div>
+  <div class="date-display" id="date-asia">--</div>
+  <div class="person-tag" id="asia-person" style="color:#e8374a;">Cris ❤️</div>
+  <div class="diff-pill" style="margin-top:14px;">
+    <strong id="diff-text">+7 horas</strong> respecto a España
+  </div>
+</div>
+
+<!-- Divider -->
+<div class="divider">
+  <div class="divider-line"></div>
+  <div class="divider-text">Las 24 horas de hoy</div>
+  <div class="divider-line"></div>
+</div>
+
+<!-- Tabla -->
+<div class="table-wrap">
+  <div class="table-head">
+    <div class="th-cell">
+      <span class="flag">
+        <svg viewBox="0 0 3 2" xmlns="http://www.w3.org/2000/svg">
+          <rect width="3" height="2" fill="#c60b1e"/>
+          <rect y="0.5" width="3" height="1" fill="#ffc400"/>
+        </svg>
+      </span>
+      España
+    </div>
+    <div></div>
+    <div class="th-cell right">
+      <span id="table-header-right">Corea</span>
+      <span class="flag" id="flag-tbl-asia">
+        <svg viewBox="0 0 30 20" xmlns="http://www.w3.org/2000/svg">
+          <rect width="30" height="20" fill="#fff"/>
+          <circle cx="15" cy="10" r="5.5" fill="#cd2e3a"/>
+          <path d="M15,4.5 a5.5,5.5 0 0,1 0,11 a2.75,2.75 0 0,0 0,-5.5 a2.75,2.75 0 0,1 0,-5.5z" fill="#003478"/>
+          <g stroke="#000" stroke-width="0.8" opacity="0.75">
+            <line x1="3" y1="3" x2="7.5" y2="7.5"/><line x1="4.5" y1="1.5" x2="9" y2="6"/>
+            <line x1="21" y1="12.5" x2="25.5" y2="17"/><line x1="22.5" y1="14" x2="27" y2="18.5"/>
+            <line x1="3" y1="17" x2="7.5" y2="12.5"/><line x1="4.5" y1="18.5" x2="9" y2="14"/>
+            <line x1="21" y1="7.5" x2="25.5" y2="3"/><line x1="22.5" y1="6" x2="27" y2="1.5"/>
+          </g>
+        </svg>
+      </span>
+    </div>
+  </div>
+  <div id="table-body"></div>
+</div>
+
+<footer>Se actualiza cada segundo · Basado en tu reloj local</footer>
+
+<script>
+const SVG_KR = `<svg viewBox="0 0 30 20" xmlns="http://www.w3.org/2000/svg">
+  <rect width="30" height="20" fill="#fff"/>
+  <circle cx="15" cy="10" r="5.5" fill="#cd2e3a"/>
+  <path d="M15,4.5 a5.5,5.5 0 0,1 0,11 a2.75,2.75 0 0,0 0,-5.5 a2.75,2.75 0 0,1 0,-5.5z" fill="#003478"/>
+  <g stroke="#000" stroke-width="0.8" opacity="0.75">
+    <line x1="3" y1="3" x2="7.5" y2="7.5"/><line x1="4.5" y1="1.5" x2="9" y2="6"/>
+    <line x1="21" y1="12.5" x2="25.5" y2="17"/><line x1="22.5" y1="14" x2="27" y2="18.5"/>
+    <line x1="3" y1="17" x2="7.5" y2="12.5"/><line x1="4.5" y1="18.5" x2="9" y2="14"/>
+    <line x1="21" y1="7.5" x2="25.5" y2="3"/><line x1="22.5" y1="6" x2="27" y2="1.5"/>
+  </g>
+</svg>`;
+
+const SVG_CN = `<svg viewBox="0 0 30 20" xmlns="http://www.w3.org/2000/svg">
+  <rect width="30" height="20" fill="#de2910"/>
+  <polygon points="4,2 5,5 8,5 5.5,6.8 6.5,10 4,8.2 1.5,10 2.5,6.8 0,5 3,5" fill="#ffde00"/>
+  <polygon points="10,1 10.5,2.5 12,2.5 10.8,3.3 11.3,4.8 10,3.9 8.7,4.8 9.2,3.3 8,2.5 9.5,2.5" fill="#ffde00"/>
+  <polygon points="12,3 12.5,4.5 14,4.5 12.8,5.3 13.3,6.8 12,5.9 10.7,6.8 11.2,5.3 10,4.5 11.5,4.5" fill="#ffde00"/>
+  <polygon points="12,7 12.5,8.5 14,8.5 12.8,9.3 13.3,10.8 12,9.9 10.7,10.8 11.2,9.3 10,8.5 11.5,8.5" fill="#ffde00"/>
+  <polygon points="10,9 10.5,10.5 12,10.5 10.8,11.3 11.3,12.8 10,11.9 8.7,12.8 9.2,11.3 8,10.5 9.5,10.5" fill="#ffde00"/>
+</svg>`;
+
+const DEST = {
+  korea: { tz: 'Asia/Seoul',    diff: '+7 horas', label: 'Corea del Sur · Seúl', tableHdr: 'Corea', offsetDiff: 7, svg: SVG_KR },
+  china: { tz: 'Asia/Shanghai', diff: '+6 horas', label: 'China · Pekín',        tableHdr: 'China',  offsetDiff: 6, svg: SVG_CN }
+};
+
+let dest = 'korea';
+
+function setDest(d) {
+  dest = d;
+  const D = DEST[d];
+
+  document.getElementById('btn-korea').className = 'selector-btn' + (d === 'korea' ? ' active-korea' : '');
+  document.getElementById('btn-china').className  = 'selector-btn' + (d === 'china'  ? ' active-china'  : '');
+
+  document.getElementById('card-asia').className = 'card ' + d;
+  document.getElementById('time-asia').className = 'time-display ' + d;
+  document.getElementById('asia-label').textContent = D.label;
+  document.getElementById('diff-text').textContent  = D.diff;
+  document.getElementById('table-header-right').textContent = D.tableHdr;
+  document.getElementById('asia-person').style.color = d === 'korea' ? '#e8374a' : '#d4891a';
+  document.getElementById('flag-asia').innerHTML    = D.svg;
+  document.getElementById('flag-tbl-asia').innerHTML = D.svg;
+
+  buildTable();
+  tick();
+}
+
+function fmt(date, tz) {
+  return date.toLocaleTimeString('es-ES', { timeZone: tz, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+}
+function fmtDate(date, tz) {
+  return date.toLocaleDateString('es-ES', { timeZone: tz, weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+}
+
+function buildTable() {
+  const tbody = document.getElementById('table-body');
+  tbody.innerHTML = '';
+  const now = new Date();
+  const currentHour = parseInt(now.toLocaleTimeString('es-ES', { timeZone: 'Europe/Madrid', hour: '2-digit', hour12: false }));
+  const offsetDiff = DEST[dest].offsetDiff;
+
+  for (let h = 0; h < 24; h++) {
+    const isNow = h === currentHour;
+    const esStr = String(h).padStart(2,'0') + ':00';
+    const asiaHour = (h + offsetDiff) % 24;
+    const asiaStr = String(asiaHour).padStart(2,'0') + ':00';
+    const nextDay = (h + offsetDiff) >= 24;
+
+    const row = document.createElement('div');
+    row.className = 'table-row' + (isNow ? ' now-row' : '');
+    row.innerHTML = `
+      <div class="t-es">${esStr}${isNow ? '<span class="now-tag">ahora</span>' : ''}</div>
+      <div class="arrow">→</div>
+      <div class="t-asia ${dest}">${asiaStr}${nextDay ? '<span class="next-day">+1 día</span>' : ''}</div>
+    `;
+    tbody.appendChild(row);
+  }
+}
+
+function tick() {
+  const now = new Date();
+  document.getElementById('time-es').textContent   = fmt(now, 'Europe/Madrid');
+  document.getElementById('date-es').textContent   = fmtDate(now, 'Europe/Madrid');
+  document.getElementById('time-asia').textContent = fmt(now, DEST[dest].tz);
+  document.getElementById('date-asia').textContent = fmtDate(now, DEST[dest].tz);
+
+  const currentHour = parseInt(now.toLocaleTimeString('es-ES', { timeZone: 'Europe/Madrid', hour: '2-digit', hour12: false }));
+  document.querySelectorAll('.table-row').forEach((row, i) => {
+    const wasNow = row.classList.contains('now-row');
+    row.className = 'table-row' + (i === currentHour ? ' now-row' : '');
+    if (i === currentHour && !wasNow) {
+      const tEs = row.querySelector('.t-es');
+      if (!tEs.querySelector('.now-tag')) {
+        tEs.insertAdjacentHTML('beforeend', '<span class="now-tag">ahora</span>');
+      }
+    }
+  });
+}
+
+buildTable();
+tick();
+setInterval(tick, 1000);
+</script>
+</body>
+</html>
